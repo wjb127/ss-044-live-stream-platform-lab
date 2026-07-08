@@ -1,0 +1,34 @@
+# ss-044 MediaMTX 설정 (Phase 1 로컬 기준)
+# 인제스트: RTMP(OBS 기본) + SRT / 재생: WebRTC(WHEP, 저지연) + LL-HLS(폴백)
+
+logLevel: info
+
+# 제어 API — 헬스체크 + 이후 방송 상태 조회에 사용
+api: yes
+apiAddress: :9997
+
+# --- 인제스트 ---
+rtmp: yes
+rtmpAddress: :1935
+
+srt: yes
+srtAddress: :8890
+
+# --- 재생 ---
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsAlwaysRemux: yes
+
+webrtc: yes
+webrtcAddress: :8889
+# docker NAT 우회: UDP를 8189 단일 포트로 고정하고 호스트로 매핑
+webrtcLocalUDPAddress: :8189
+webrtcAdditionalHosts: [127.0.0.1, localhost]
+
+# 사용 안 하는 프로토콜은 끔
+rtsp: no
+
+paths:
+  # Phase 2에서 authAddress(스트림키 검증) + runOnReady 훅 추가 예정
+  all_others:

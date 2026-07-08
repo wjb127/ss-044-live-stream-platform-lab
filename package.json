@@ -1,0 +1,16 @@
+{
+  "name": "ss-044-live-stream-platform-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "라이브 방송(저지연) + VOD 플랫폼 학습 랩 — Next.js / NestJS / MediaMTX / FFmpeg / MinIO",
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "dev:worker": "pnpm --filter worker dev",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:logs": "docker compose -f infra/docker-compose.yml logs -f"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

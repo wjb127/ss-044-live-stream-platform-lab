@@ -1,0 +1,72 @@
+name: ss044
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ss044-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ss044
+      POSTGRES_PASSWORD: ss044
+      POSTGRES_DB: ss044
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ss044 -d ss044"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ss044-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: ss044-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # 웹 콘솔
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mediamtx:
+    # ffmpeg 변형 이미지: alpine 기반(쉘 有 → 헬스체크 가능) + 녹화 후처리에 ffmpeg 활용
+    image: bluenviron/mediamtx:latest-ffmpeg
+    container_name: ss044-mediamtx
+    ports:
+      - "1935:1935" # RTMP 인제스트 (OBS)
+      - "8888:8888" # HLS 재생
+      - "8889:8889" # WebRTC (WHEP 시그널링)
+      - "8189:8189/udp" # WebRTC ICE (docker NAT 우회용 고정 UDP)
+      - "8890:8890/udp" # SRT 인제스트
+      - "9997:9997" # 제어 API (로컬 전용)
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml
+      - ./recordings:/recordings
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9997/v3/config/global/get"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  miniodata:
