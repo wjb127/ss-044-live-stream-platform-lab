@@ -61,7 +61,7 @@ infra/
 ## 로드맵
 
 - [x] Phase 0 — 모노레포 + 인프라 스캐폴딩
-- [ ] Phase 1 — 라이브 1채널: OBS → MediaMTX → 브라우저 (WebRTC/HLS)
+- [x] Phase 1 — 라이브 1채널: RTMP 송출 → MediaMTX → 브라우저 (`/live/[stream]`, WebRTC WHEP + LL-HLS 폴백)
 - [ ] Phase 2 — 웹앱 뼈대: 유저/채널/방송, 스트림키 인증, 채팅, 시청자수
 - [ ] Phase 3 — VOD: 녹화 → FFmpeg HLS → MinIO → 재생, 직접 업로드
 - [ ] Phase 4 — ABR 다중화질, 썸네일, OME 전환, SRT/WHIP

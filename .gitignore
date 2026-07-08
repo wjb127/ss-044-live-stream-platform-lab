@@ -21,3 +21,7 @@ implementation-notes.html
 
 # 미디어 서버 녹화본 (로컬 전용)
 infra/recordings/
+
+# E2E 테스트 산출물
+.playwright-mcp/
+phase*-*.png
