@@ -16,22 +16,28 @@
 
 ```bash
 pnpm install
-cp .env.example .env
 
 # 인프라 기동 (postgres, redis, minio, mediamtx)
 pnpm infra:up
 
+# DB 마이그레이션 + 데모 채널 시드
+cp apps/api/.env.example apps/api/.env
+pnpm --filter api exec prisma migrate dev
+pnpm --filter api exec prisma db seed   # 데모 채널 + 스트림키 출력
+
 # 앱 실행 (각각 별도 터미널)
+pnpm dev:api      # http://localhost:4000  ← 미디어 서버 인증이 API를 보므로 먼저
 pnpm dev:web      # http://localhost:3000
-pnpm dev:api      # http://localhost:4000
-pnpm dev:worker   # 트랜스코딩 워커
+pnpm dev:worker   # 트랜스코딩 워커 (Phase 3)
 ```
 
-### OBS 송출 테스트 (Phase 1)
+### OBS 송출 테스트
 
 - 서버: `rtmp://localhost:1935/live`
-- 스트림 키: `test` (Phase 2에서 발급 키 검증으로 교체 예정)
-- 시청 확인: http://localhost:8889/live/test (MediaMTX 내장 WHEP 페이지)
+- 스트림 키: `demo?key=<시드가 출력한 키>` — 키가 틀리면 송출이 거부된다 (401)
+- 시청: http://localhost:3000/live/demo (WebRTC 저지연 + LL-HLS 폴백 + 채팅)
+
+> 참고: 송출/시청 인가를 API(4000)에 위임하므로 **API가 꺼져 있으면 송출·재생이 안 된다.**
 
 ## 구조
 
@@ -55,13 +61,14 @@ infra/
 | WebRTC (WHEP + ICE) | 8889, 8189/udp |
 | SRT 인제스트 | 8890/udp |
 | MediaMTX 제어 API | 9997 |
-| Postgres / Redis | 5432 / 6379 |
+| Postgres / Redis | 5433 / 6379 |
 | MinIO API / 콘솔 | 9000 / 9001 |
 
 ## 로드맵
 
 - [x] Phase 0 — 모노레포 + 인프라 스캐폴딩
 - [x] Phase 1 — 라이브 1채널: RTMP 송출 → MediaMTX → 브라우저 (`/live/[stream]`, WebRTC WHEP + LL-HLS 폴백)
-- [ ] Phase 2 — 웹앱 뼈대: 유저/채널/방송, 스트림키 인증, 채팅, 시청자수
+- [x] Phase 2 (1~5) — 유저/채널/방송 모델, 스트림키 송출 인증, 방송 세션 기록, 목록/상세, 채팅+시청자수(Redis rate limit)
+- [ ] Phase 2 (6) — Auth.js 구글 로그인 (OAuth 클라이언트 발급 대기)
 - [ ] Phase 3 — VOD: 녹화 → FFmpeg HLS → MinIO → 재생, 직접 업로드
 - [ ] Phase 4 — ABR 다중화질, 썸네일, OME 전환, SRT/WHIP

@@ -1,0 +1,73 @@
+// ss-044 데이터 모델 (Phase 2)
+// 라이브: User → Channel → StreamKey(송출 인증) / Stream(방송 세션 기록)
+// VOD 대비: Video (Phase 3에서 본격 사용)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  // Nest(CommonJS) 호환 — 기본값 esm이면 import.meta가 남아 런타임 크래시
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String
+  createdAt DateTime @default(now())
+  channel   Channel?
+}
+
+model Channel {
+  id          String     @id @default(cuid())
+  slug        String     @unique // 방송 경로: live/<slug>
+  title       String
+  description String?
+  userId      String     @unique
+  user        User       @relation(fields: [userId], references: [id])
+  streamKey   StreamKey?
+  streams     Stream[]
+  videos      Video[]
+  createdAt   DateTime   @default(now())
+}
+
+model StreamKey {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  channelId String   @unique
+  channel   Channel  @relation(fields: [channelId], references: [id])
+  rotatedAt DateTime @default(now())
+}
+
+// 방송 세션 1회 기록 (runOnReady ~ runOnNotReady)
+model Stream {
+  id        String    @id @default(cuid())
+  channelId String
+  channel   Channel   @relation(fields: [channelId], references: [id])
+  title     String?
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@index([channelId, endedAt])
+}
+
+enum VideoStatus {
+  PENDING // 업로드/녹화 직후
+  PROCESSING // 트랜스코딩 중
+  READY // 재생 가능
+  FAILED
+}
+
+model Video {
+  id        String      @id @default(cuid())
+  channelId String
+  channel   Channel     @relation(fields: [channelId], references: [id])
+  title     String
+  status    VideoStatus @default(PENDING)
+  sourceUrl String? // 원본 (MinIO)
+  hlsUrl    String? // 트랜스코딩 결과 마스터 플레이리스트
+  createdAt DateTime    @default(now())
+}
