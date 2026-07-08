@@ -3,6 +3,10 @@
 라이브 방송(저지연 WebRTC) + 유튜브식 VOD 사이트를 직접 구현하며 배우는 학습용 사이드 프로젝트.
 스택 선정 배경과 전체 아키텍처는 [TECH-STACK.md](./TECH-STACK.md) 참고.
 
+**UI 데모 (mock 데이터)**: https://ss-044-live-stream-lab.vercel.app
+— 미디어 서버·API는 로컬 랩에서 구동하므로 배포본은 `NEXT_PUBLIC_DEMO_MODE=1`로 UI만 미리보기.
+실제 송출·시청·채팅은 로컬 환경에서 동작한다 (아래 시작하기).
+
 ## 스택 한 줄 요약
 
 ```

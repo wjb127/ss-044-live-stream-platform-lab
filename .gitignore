@@ -1,6 +1,9 @@
 # 의존성
 node_modules/
 
+# Vercel
+.vercel/
+
 # 빌드 산출물
 .next/
 dist/
@@ -25,6 +28,7 @@ infra/recordings/
 # E2E 테스트 산출물
 .playwright-mcp/
 phase*-*.png
+vercel-*.png
 
 # Prisma 생성 클라이언트 (prisma generate로 재생성)
 apps/api/src/generated/

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { DEMO_CHAT_MESSAGES } from "@/lib/demo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -13,10 +14,21 @@ type ChatMsg = {
 };
 
 // 채널 룸 채팅 + 실시간 시청자수 (Socket.IO /chat 네임스페이스)
-export function ChatPanel({ channel }: { channel: string }) {
+// demo: 배포 데모 모드 — 소켓 연결 없이 mock 메시지 표시
+export function ChatPanel({
+  channel,
+  demo = false,
+  demoViewers = 0,
+}: {
+  channel: string;
+  demo?: boolean;
+  demoViewers?: number;
+}) {
   const [nickname, setNickname] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [viewers, setViewers] = useState(0);
+  const [messages, setMessages] = useState<ChatMsg[]>(
+    demo ? DEMO_CHAT_MESSAGES : [],
+  );
+  const [viewers, setViewers] = useState(demo ? demoViewers : 0);
   const [input, setInput] = useState("");
   const socketRef = useRef<Socket | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -27,7 +39,7 @@ export function ChatPanel({ channel }: { channel: string }) {
   }, []);
 
   useEffect(() => {
-    if (!nickname) return;
+    if (!nickname || demo) return;
     const socket = io(`${API_BASE}/chat`, { transports: ["websocket"] });
     socketRef.current = socket;
 
@@ -47,7 +59,7 @@ export function ChatPanel({ channel }: { channel: string }) {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [channel, nickname]);
+  }, [channel, nickname, demo]);
 
   // 새 메시지 도착 시 맨 아래로
   useEffect(() => {
@@ -98,14 +110,20 @@ export function ChatPanel({ channel }: { channel: string }) {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          disabled={!nickname}
-          placeholder={nickname ? `${nickname}(으)로 채팅` : "연결 중…"}
+          disabled={!nickname || demo}
+          placeholder={
+            demo
+              ? "데모 모드 — 채팅 서버 미연결"
+              : nickname
+                ? `${nickname}(으)로 채팅`
+                : "연결 중…"
+          }
           maxLength={200}
           className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900"
         />
         <button
           type="submit"
-          disabled={!nickname || !input.trim()}
+          disabled={!nickname || !input.trim() || demo}
           className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-black"
         >
           전송

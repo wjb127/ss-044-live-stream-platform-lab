@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DEMO_CHANNELS, DEMO_MODE } from "@/lib/demo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -11,6 +12,7 @@ type ChannelItem = {
 };
 
 async function getChannels(): Promise<ChannelItem[] | null> {
+  if (DEMO_MODE) return DEMO_CHANNELS;
   try {
     const res = await fetch(`${API_BASE}/channels`, { cache: "no-store" });
     if (!res.ok) return null;
@@ -29,6 +31,11 @@ export default async function Home() {
       <h1 className="text-2xl font-bold">방송 목록</h1>
       <p className="mt-1 mb-8 text-sm text-neutral-500">
         ss-044 라이브 방송 + VOD 랩
+        {DEMO_MODE && (
+          <span className="ml-2 rounded-md bg-neutral-200 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+            데모 모드 — mock 데이터
+          </span>
+        )}
       </p>
 
       {channels === null && (

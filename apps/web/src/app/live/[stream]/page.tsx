@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChatPanel } from "@/components/chat-panel";
+import { DemoPlayer } from "@/components/demo-player";
 import { LivePlayer } from "@/components/live-player";
+import { DEMO_CHANNELS, DEMO_MODE } from "@/lib/demo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -19,6 +21,7 @@ type ChannelDetail = {
 };
 
 async function getChannel(slug: string): Promise<ChannelDetail | null> {
+  if (DEMO_MODE) return DEMO_CHANNELS.find((c) => c.slug === slug) ?? null;
   try {
     const res = await fetch(`${API_BASE}/channels/${slug}`, {
       cache: "no-store",
@@ -52,14 +55,22 @@ export default async function LiveStreamPage({ params }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
-          <LivePlayer streamPath={`live/${channel.slug}`} />
+          {DEMO_MODE ? (
+            <DemoPlayer />
+          ) : (
+            <LivePlayer streamPath={`live/${channel.slug}`} />
+          )}
           <h1 className="mt-4 text-xl font-bold">{channel.title}</h1>
           <p className="mt-0.5 text-sm text-neutral-500">
             {channel.owner}
             {channel.description ? ` · ${channel.description}` : ""}
           </p>
         </div>
-        <ChatPanel channel={channel.slug} />
+        <ChatPanel
+          channel={channel.slug}
+          demo={DEMO_MODE}
+          demoViewers={channel.viewers}
+        />
       </div>
     </main>
   );
