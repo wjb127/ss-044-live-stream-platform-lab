@@ -39,6 +39,37 @@ export const DEMO_CHANNELS: DemoChannel[] = [
   },
 ];
 
+export type DemoVideo = {
+  id: string;
+  title: string;
+  status: "READY";
+  hlsUrl: string | null;
+  thumbUrl: string | null;
+  createdAt: string;
+  channel: { slug: string; title: string };
+};
+
+export const DEMO_VIDEOS: DemoVideo[] = [
+  {
+    id: "demo-vod-1",
+    title: "방송 녹화 2026. 7. 8. 오후 8:30",
+    status: "READY",
+    hlsUrl: null,
+    thumbUrl: null,
+    createdAt: "2026-07-08T11:30:00.000Z",
+    channel: { slug: "demo", title: "데모 채널" },
+  },
+  {
+    id: "demo-vod-2",
+    title: "NestJS 라이브 플랫폼 만들기 1편",
+    status: "READY",
+    hlsUrl: null,
+    thumbUrl: null,
+    createdAt: "2026-07-07T14:00:00.000Z",
+    channel: { slug: "coding", title: "새벽 코딩 방송" },
+  },
+];
+
 export const DEMO_CHAT_MESSAGES = [
   { nickname: "익명1024", message: "화질 좋네요", at: 0 },
   { nickname: "익명7777", message: "WebRTC라 지연이 진짜 없다", at: 0 },

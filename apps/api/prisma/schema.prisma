@@ -67,7 +67,8 @@ model Video {
   channel   Channel     @relation(fields: [channelId], references: [id])
   title     String
   status    VideoStatus @default(PENDING)
-  sourceUrl String? // 원본 (MinIO)
+  sourceUrl String? // 원본 (MinIO 키 또는 녹화 파일 경로)
   hlsUrl    String? // 트랜스코딩 결과 마스터 플레이리스트
+  thumbUrl  String? // 썸네일
   createdAt DateTime    @default(now())
 }

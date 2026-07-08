@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DEMO_CHANNELS, DEMO_MODE } from "@/lib/demo";
+import { DEMO_CHANNELS, DEMO_MODE, DEMO_VIDEOS } from "@/lib/demo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -9,6 +9,14 @@ type ChannelItem = {
   description: string | null;
   live: boolean;
   viewers: number;
+};
+
+type VideoItem = {
+  id: string;
+  title: string;
+  thumbUrl: string | null;
+  createdAt: string;
+  channel: { slug: string; title: string };
 };
 
 async function getChannels(): Promise<ChannelItem[] | null> {
@@ -23,8 +31,19 @@ async function getChannels(): Promise<ChannelItem[] | null> {
   }
 }
 
+async function getVideos(): Promise<VideoItem[]> {
+  if (DEMO_MODE) return DEMO_VIDEOS;
+  try {
+    const res = await fetch(`${API_BASE}/videos`, { cache: "no-store" });
+    if (!res.ok) return [];
+    return (await res.json()) as VideoItem[];
+  } catch {
+    return [];
+  }
+}
+
 export default async function Home() {
-  const channels = await getChannels();
+  const [channels, videos] = await Promise.all([getChannels(), getVideos()]);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
@@ -81,6 +100,53 @@ export default async function Home() {
           </Link>
         ))}
       </div>
+
+      <div className="mt-12 mb-4 flex items-center justify-between">
+        <h2 className="text-xl font-bold">VOD</h2>
+        <Link
+          href="/upload"
+          className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-white dark:text-black"
+        >
+          영상 업로드
+        </Link>
+      </div>
+
+      {videos.length === 0 ? (
+        <p className="text-sm text-neutral-500">
+          아직 영상이 없어요. 방송을 하면 녹화본이 자동으로 올라와요.
+        </p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {videos.map((v) => (
+            <Link
+              key={v.id}
+              href={`/vod/${v.id}`}
+              className="group overflow-hidden rounded-xl border border-neutral-200 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-500"
+            >
+              <div className="aspect-video w-full bg-neutral-900">
+                {v.thumbUrl && (
+                  // 트랜스코딩 산출 썸네일 (외부 스토리지 직접 서빙 — next/image 최적화 미사용)
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={v.thumbUrl}
+                    alt={v.title}
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="p-4">
+                <h3 className="line-clamp-1 font-semibold group-hover:underline">
+                  {v.title}
+                </h3>
+                <p className="mt-1 text-xs text-neutral-500">
+                  {v.channel.title} ·{" "}
+                  {new Date(v.createdAt).toLocaleDateString("ko-KR")}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </main>
   );
 }

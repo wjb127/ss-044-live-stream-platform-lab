@@ -43,6 +43,12 @@ pnpm dev:worker   # 트랜스코딩 워커 (Phase 3)
 
 > 참고: 송출/시청 인가를 API(4000)에 위임하므로 **API가 꺼져 있으면 송출·재생이 안 된다.**
 
+### VOD (Phase 3)
+
+- 방송을 끝내면 녹화본이 자동으로 트랜스코딩되어 홈 VOD 섹션에 올라온다 (worker 실행 필요)
+- 파일 직접 업로드: http://localhost:3000/upload (mp4 → presigned PUT → MinIO → HLS)
+- 재생 주소: `http://localhost:9000/vod/videos/<id>/index.m3u8` (MinIO 공개 버킷)
+
 ## 구조
 
 ```
@@ -74,5 +80,5 @@ infra/
 - [x] Phase 1 — 라이브 1채널: RTMP 송출 → MediaMTX → 브라우저 (`/live/[stream]`, WebRTC WHEP + LL-HLS 폴백)
 - [x] Phase 2 (1~5) — 유저/채널/방송 모델, 스트림키 송출 인증, 방송 세션 기록, 목록/상세, 채팅+시청자수(Redis rate limit)
 - [ ] Phase 2 (6) — Auth.js 구글 로그인 (OAuth 클라이언트 발급 대기)
-- [ ] Phase 3 — VOD: 녹화 → FFmpeg HLS → MinIO → 재생, 직접 업로드
+- [x] Phase 3 — VOD: 방송 녹화 → BullMQ → FFmpeg HLS(패스스루) + 썸네일 → MinIO → hls.js 재생, presigned 직접 업로드(/upload)
 - [ ] Phase 4 — ABR 다중화질, 썸네일, OME 전환, SRT/WHIP

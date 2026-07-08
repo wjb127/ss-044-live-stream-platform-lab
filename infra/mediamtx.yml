@@ -44,3 +44,8 @@ paths:
     # 방송 시작/종료를 API에 통지 → Stream 세션 기록 (LIVE 뱃지 근거)
     runOnReady: wget -q -O- "http://host.docker.internal:4000/internal/mediamtx/events?event=ready&path=$MTX_PATH"
     runOnNotReady: wget -q -O- "http://host.docker.internal:4000/internal/mediamtx/events?event=notready&path=$MTX_PATH"
+    # 녹화 (Phase 3): 방송을 mp4로 저장 → 세그먼트 완료 시 API 통지 → VOD 트랜스코딩 잡
+    record: yes
+    recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+    recordFormat: fmp4
+    runOnRecordSegmentComplete: wget -q -O- "http://host.docker.internal:4000/internal/mediamtx/events?event=segment&path=$MTX_PATH&segment=$MTX_SEGMENT_PATH"
